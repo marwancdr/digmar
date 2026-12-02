@@ -165,6 +165,21 @@ button.hc:hover{border-color:var(--pri)}
 .pl{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .cpb{margin-top:4px}.cpl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
 .dl{font-size:11px;display:block;min-height:16px}
+.cc-p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.cc-p .pic{color:var(--mut)}.cc-p .pic b{color:var(--ink);font-weight:600}
+.ckb{display:flex;gap:4px;flex-wrap:wrap}
+.ckb button{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.ckb button.on{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:transparent;color:var(--ok);font-weight:600}
+.ckf{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
+dialog .ckl{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:13px}
+.ckl input{width:auto;margin:0;padding:0;accent-color:var(--pri)}
+.al{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.al li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.al li .x{text-align:left;padding:0;background:none;border:0;color:var(--ink);font-weight:600;font-size:13px;cursor:pointer}
+.al li .mut{grid-column:1;font-size:11px}.al li .bg{grid-row:1/3;grid-column:2}
+dialog.wide{width:min(660px,94vw);max-height:88vh;overflow-y:auto}
+.sm h4{margin:16px 0 6px;font-size:13px}.sm ul{margin:0;padding-left:18px}.sm li{margin:3px 0;font-size:13px;line-height:1.45}
+#psum{display:none}
 .ih{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 10px}.ih h3{margin:0}
 .ihc{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ihc .pill{padding:5px 12px;font-size:12px}.ihc .pill:disabled{opacity:.4;cursor:default}.ihc select{padding:5px 10px;font-size:12px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -175,6 +190,7 @@ button.hc:hover{border-color:var(--pri)}
 @media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}.grid,.pipe{grid-template-columns:repeat(2,1fr)}.cta{margin-left:0}nav{flex-direction:row;overflow-x:auto}nav button{width:auto;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#0f172a;--mut:#64748b;--soft:#eef2ff;--line:#e7ebf3;--amber:#fff7e0;--bar:#f8fafc;--pri:#4f6bed;color-scheme:light}
+body.psum .app,body.psum dialog{display:none!important}body.psum #psum{display:block;padding:24px;color:#0f172a;font-size:13px}#psum h2{margin:0 0 4px}#psum h4{margin:16px 0 6px;font-size:13px}#psum ul{margin:0;padding-left:18px}#psum li{margin:3px 0}
 aside,.top,.noprint,#warn,.toast{display:none!important}.app{display:block}main{padding:0}body{background:#fff}.card{break-inside:avoid}.pho{display:block}}
 </style>
 </head>
@@ -200,6 +216,7 @@ aside,.top,.noprint,#warn,.toast{display:none!important}.app{display:block}main{
   <div id="view"></div>
 </main>
 </div>
+<div id="psum"></div>
 <dialog id="dlg"><form method="dialog" id="f" style="margin:0"></form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -216,7 +233,7 @@ const wkRange=(y,m,w)=>w===4?[22,dim(y,m)]:[(w-1)*7+1,w*7];
 const MON=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
 let C=[],I=[],N=[],view="beranda",qs="",db=null,mem=false,uname="",pm=now0.getFullYear()+"-"+String(now0.getMonth()+1).padStart(2,"0"),pw=wkOf(now0.getDate());
 let R=[],rp="Instagram",rm=pm;
-let CP=[],PL=[],pf="",plf="",stf="",cid=null,hsort="views",km=pm,kv="month",kw=wkOf(now0.getDate());
+let CP=[],PL=[],pf="",plf="",stf="",picf="",lastSum=null,cid=null,hsort="views",km=pm,kv="month",kw=wkOf(now0.getDate());
 const num=v=>v===""||v==null||isNaN(+v)?null:+v;
 const inter=c=>["likes","comments","shares","saves"].reduce((a,k)=>a+(+c[k]||0),0);
 const hasI=c=>["likes","comments","shares","saves"].some(k=>c[k]!=null);
@@ -315,12 +332,66 @@ const dlt=(a,b,mode,lbl)=>{lbl=lbl||"vs bulan lalu";let t,col="var(--mut)";
 const pc1=v=>Number(v||0).toFixed(1).replace(".",",")+"%";
 const TAY=(y,m)=>C.filter(c=>c.status==="tayang"&&c.date&&c.date.startsWith(y+"-"+pad(m)));
 const aggC=L=>{const s=k=>L.reduce((a,c)=>a+(+c[k]||0),0),v=L.filter(c=>+c.views>0);return{n:L.length,views:s("views"),likes:s("likes"),comments:s("comments"),shares:s("shares"),saves:s("saves"),er:v.length?v.reduce((a,c)=>a+erOf(c),0)/v.length:0}};
+const CKS=[["naskah","Naskah","Naskah"],["visual","Desain/Video","Visual"],["approval","Approval","Approval"],["siap","Siap upload","Siap"]];
+const ckOf=c=>new Set(String(c.checklist||"").split(",").filter(Boolean));
+const pics=()=>[...new Set(C.map(c=>(c.pic||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+const dtx=(a,b,mode)=>{if(mode==="cnt"){const d=a-b;return d===0?"sama dengan bulan lalu ("+b+")":(d>0?"naik ":"turun ")+Math.abs(d)+" dari bulan lalu ("+b+")"}
+  if(!(b>0))return a>0?"baru, bulan lalu belum ada data":"";
+  const d=a-b;if(Math.abs(d)<1e-9)return"sama dengan bulan lalu";
+  const v=mode==="pts"?Math.abs(d).toFixed(1).replace(".",",")+" poin":Math.abs(d/b*100).toFixed(1).replace(".",",")+"%";
+  return(d>0?"naik ":"turun ")+v+" dari bulan lalu"};
+function monthSummary(ym){
+  const[y,m]=ym.split("-").map(Number),pym=shiftYM(ym,-1),[py,pmo]=pym.split("-").map(Number);
+  const L=TAY(y,m),a=aggC(L),b=aggC(TAY(py,pmo)),V=L.filter(c=>+c.views>0),title=`Ringkasan konten ${MONF[m-1]} ${y}`;
+  const sec=[],rec=[],add=(h,ls)=>{if(ls.length)sec.push({h,ls})},wd=(x,pp)=>x+(pp?", "+pp:"");
+  if(!L.length){add("Angka utama",["Belum ada konten berstatus Tayang di bulan ini."]);return{title,sec,note:"Ringkasan dibuat otomatis dari data dashboard."}}
+  const cur=ym===curYM(),span=cur?new Date().getDate():dim(y,m),days=new Set(L.map(c=>+c.date.slice(8,10)));
+  add("Angka utama",[wd("Konten tayang: "+a.n,dtx(a.n,b.n,"cnt")),wd("Views: "+fn(a.views),dtx(a.views,b.views)),`Interaksi: ${fn(a.likes)} like · ${fn(a.comments)} komen · ${fn(a.shares)} share · ${fn(a.saves)} save`,wd("ER rata-rata: "+pc1(a.er),dtx(a.er,b.er,"pts")),...(cur&&span<dim(y,m)?[`Catatan: bulan masih berjalan (hari ke-${span} dari ${dim(y,m)}), jadi perbandingan dengan bulan lalu belum sebanding.`]:[])]);
+  const wc=[1,2,3,4].map(w=>{const[x]=wkRange(y,m,w);return x>span?null:L.filter(c=>wkOf(+c.date.slice(8,10))===w).length});
+  add("Konsistensi posting",[`Ada konten tayang di ${days.size} dari ${span} hari${cur?" (sampai hari ini)":""}. Target: setiap hari.`,"Konten per minggu: "+wc.map((n,i)=>`W${i+1} ${n==null?"–":n}`).join(" · ")]);
+  const ds=c=>`${c.title} (${c.platform}${c.pillar?", "+c.pillar:""}) · ${nf(+c.views)} views · ER ${pc1(erOf(c))}`;
+  const bySt=V.slice().sort((x,z)=>z.views-x.views);
+  add("Konten terbaik (berdasarkan views)",bySt.slice(0,3).map(c=>ds(c)));
+  if(V.length>=5)add("Perlu dievaluasi (views terendah)",bySt.slice(-2).reverse().map(c=>ds(c)));
+  const grp=(key,names)=>names.map(n=>{const G=L.filter(c=>(key(c)||"")===n);return{n,G,a:aggC(G)}}).filter(r=>r.G.length);
+  const allP=pillars().map(p=>p.name),pr=grp(c=>c.pillar,[...new Set([...allP,...L.map(c=>c.pillar||"")])]).sort((x,z)=>z.a.er-x.a.er);
+  const unused=allP.filter(n=>!L.some(c=>c.pillar===n));
+  add("Per pilar (urut ER)",[...pr.map(r=>`${r.n||"Tanpa pilar"}: ${r.G.length} konten · ${nf(r.a.views)} views · ER ${pc1(r.a.er)}`),...(unused.length?["Belum digarap: "+unused.join(", ")]:[])]);
+  const pl=grp(c=>c.platform,PLAT);add("Per platform",pl.map(r=>`${r.n}: ${r.G.length} konten · ${nf(r.a.views)} views · ER ${pc1(r.a.er)}`));
+  const fm=grp(c=>c.format,[...new Set(L.map(c=>c.format))]).filter(r=>r.a.er>0).sort((x,z)=>z.a.er-x.a.er);
+  // rekomendasi
+  if(days.size<span*0.8){const ww=wc.map((n,i)=>[n,i+1]).filter(x=>x[0]!=null).sort((x,z)=>x[0]-z[0])[0];rec.push(`Frekuensi posting baru ${days.size} dari ${span} hari. Isi hari yang kosong, terutama Week ${ww[1]} (${ww[0]} konten).`)}
+  if(b.er>0&&a.er<b.er&&V.length>=3)rec.push(`ER turun ${(b.er-a.er).toFixed(1).replace(".",",")} poin dari bulan lalu. Tinjau konten dengan views terendah: "${bySt[bySt.length-1].title}".`);
+  else if(b.er>0&&a.er>b.er&&bySt.length)rec.push(`ER naik dari bulan lalu. Pertahankan pola konten teratas: "${bySt[0].title}"${bySt[0].pillar?" (pilar "+bySt[0].pillar+")":""}.`);
+  const bp=pr.filter(r=>r.n&&r.a.er>0)[0];
+  if(bp&&pr.filter(r=>r.a.er>0).length>=2&&bp.G.length/a.n<0.25&&a.n>=4)rec.push(`Pilar ${bp.n} ER-nya tertinggi (${pc1(bp.a.er)}) tapi hanya ${Math.round(bp.G.length/a.n*100)}% dari konten bulan ini. Pertimbangkan menambah porsinya.`);
+  if(unused.length&&a.n>=4)rec.push(`Pilar belum tersentuh: ${unused.join(", ")}. Sisipkan konten bila relevan untuk audiens.`);
+  if(fm.length>=2&&fm[0].G.length>=1)rec.push(`Format ${fm[0].n} punya ER tertinggi (${pc1(fm[0].a.er)}, ${fm[0].G.length} konten), dibanding ${fm[fm.length-1].n} (${pc1(fm[fm.length-1].a.er)}).`);
+  if(L.length-V.length>0)rec.push(`${L.length-V.length} konten tayang belum punya data views, jadi angka di atas belum lengkap. Perbarui insight atau isi manual.`);
+  if(!rec.length)rec.push("Belum ada temuan khusus. Pertahankan ritme posting dan isi data views setiap konten.");
+  add("Rekomendasi",rec.slice(0,5));
+  return{title,sec,note:`Dibuat otomatis dari data dashboard (bukan analisis AI). Berdasarkan ${a.n} konten tayang; ER dirata-ratakan per konten.`}
+}
+const sumHtml=S=>`<h2>${e(S.title)}</h2><div class="mut">Arrayyan Al Mubarak · Digital Marketing</div>`+S.sec.map(x=>`<h4>${e(x.h)}</h4><ul>${x.ls.map(l=>`<li>${e(l)}</li>`).join("")}</ul>`).join("")+`<p class="mut" style="margin-top:16px;font-size:12px">${e(S.note)}</p>`;
+const sumTxt=S=>S.title+"\nArrayyan Al Mubarak · Digital Marketing\n\n"+S.sec.map(x=>x.h+"\n"+x.ls.map(l=>"- "+l).join("\n")).join("\n\n")+"\n\n"+S.note;
+function sumForm(ym){
+  ym=ym||pm;lastSum=monthSummary(ym);
+  $("#f").innerHTML=`<div class="sm"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><b style="font-size:16px">Ringkasan bulanan</b><input type="month" id="smI" value="${ym}" aria-label="Bulan" style="width:auto"></div>${sumHtml(lastSum)}</div>
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;flex-wrap:wrap"><button type="button" class="btn g" data-a="sumcopy">Salin teks</button><button type="button" class="btn g" data-a="sumprint">Cetak / PDF</button><button type="button" class="btn" id="aa">Tutup</button></div>`;
+  $("#dlg").classList.add("wide");if(!$("#dlg").open)$("#dlg").showModal();$("#aa").onclick=()=>$("#dlg").close();
+}
+function sumCopy(){if(!lastSum)return;const t=sumTxt(lastSum);
+  const fb=()=>{const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{document.execCommand("copy");toast("Ringkasan disalin")}catch(z){toast("Gagal menyalin")}x.remove()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>toast("Ringkasan disalin"),fb);else fb()}
+$("#dlg").addEventListener("close",()=>$("#dlg").classList.remove("wide"));
+function sumPrint(){if(!lastSum)return;$("#psum").innerHTML=sumHtml(lastSum);document.body.classList.add("psum");window.addEventListener("afterprint",()=>document.body.classList.remove("psum"),{once:true});window.print()}
 function ccard(c){
   const has=c.status==="tayang"&&(c.views!=null||hasI(c)),v=k=>has&&c[k]!=null?nf(c[k]):"–";
   const er=has&&+c.views>0?pc1(erOf(c)):"–",auto=c.postLink&&c.syncedAt;
   return`<div class="cc"><div class="cc-h">${badge(ST[c.status]||c.status,SC[c.status]||"#64748b")}${c.pillar?`<span class="pl">${e(c.pillar)}</span>`:""}<button class="ed" data-edit="${c.id}" aria-label="Ubah konten" title="Ubah">${ico("edit")}</button></div>
   <div><div class="cc-t">${e(c.title)}</div>${c.campaign?`<div class="mut">${e(c.campaign)}</div>`:""}</div>
   <div class="cc-m"><div><span class="l">Tanggal</span><b>${dshort(c.date)}</b></div><div><span class="l">Platform</span><b style="color:${PCOL[c.platform]||"inherit"}">${e(c.platform)}</b></div><div><span class="l">Format</span><b>${e(c.format)}</b></div></div>
+  <div class="cc-p"><span class="pic">PIC <b>${c.pic?e(c.pic):"–"}</b></span><span class="ckb">${CKS.map(([k,l,sh])=>`<button type="button" class="${ckOf(c).has(k)?"on":""}" data-ck="${c.id}|${k}" title="${l}" aria-pressed="${ckOf(c).has(k)}">${sh}</button>`).join("")}</span></div>
   <div class="cc-i">${[["Views","views"],["Like","likes"],["Komen","comments"],["Share","shares"],["Save","saves"]].map(([l,k])=>`<div><span class="l">${l}</span><b>${v(k)}</b></div>`).join("")}<div><span class="l">ER</span><b>${er}</b></div></div>
   ${lk(c.link)||auto?`<div class="cc-f">${lk(c.link)?`<a class="btn g" href="${e(lk(c.link))}" target="_blank" rel="noopener">Link draf</a>`:""}${auto?`<span class="tag" style="margin-left:auto">Otomatis · ${ago(c.syncedAt)}</span>`:""}</div>`:""}</div>`;
 }
@@ -391,7 +462,7 @@ function pilForm(){
 function ffilters(){
   const pn=[...new Set([...pillars().map(p=>p.name),...C.map(c=>c.pillar).filter(Boolean)])];
   const o=(a,v)=>a.map(x=>`<option ${x===v?"selected":""}>${e(x)}</option>`).join("");
-  return`<select id="plfI" aria-label="Filter platform" style="width:auto"><option value="">Semua platform</option>${o(PLAT,plf)}</select><select id="stfI" aria-label="Filter status" style="width:auto"><option value="">Semua status</option>${Object.keys(ST).map(k=>`<option value="${k}" ${k===stf?"selected":""}>${ST[k]}</option>`).join("")}</select><select id="pfI" aria-label="Filter pilar" style="width:auto"><option value="">Semua pilar</option>${o(pn,pf)}</select>${pf||plf||stf?'<button class="pill" data-a="rst">Reset filter</button>':""}`;
+  return`<select id="plfI" aria-label="Filter platform" style="width:auto"><option value="">Semua platform</option>${o(PLAT,plf)}</select><select id="stfI" aria-label="Filter status" style="width:auto"><option value="">Semua status</option>${Object.keys(ST).map(k=>`<option value="${k}" ${k===stf?"selected":""}>${ST[k]}</option>`).join("")}</select>${pics().length?`<select id="picI" aria-label="Filter PIC" style="width:auto"><option value="">Semua PIC</option>${o(pics(),picf)}</select>`:""}<select id="pfI" aria-label="Filter pilar" style="width:auto"><option value="">Semua pilar</option>${o(pn,pf)}</select>${pf||plf||stf||picf?'<button class="pill" data-a="rst">Reset filter</button>':""}`;
 }
 const DAYN=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const byDate=L=>{const by={};L.forEach(c=>{if(!c.date)return;const k=c.date.slice(0,10);(by[k]=by[k]||[]).push(c)});Object.values(by).forEach(a=>a.sort((x,y)=>x.date.localeCompare(y.date)));return by};
@@ -444,6 +515,10 @@ function home(s){
   const kpi=[["Views","views"],["Like","likes"],["Komen","comments"],["Share","shares"],["Save","saves"]].map(([l,k])=>kcard(l,nf(cur[k]),cur[k],prv[k])).join("")+kcard("ER rata-rata",pc1(cur.er),cur.er,prv.er,true);
   const wkv=(yy,mm,f)=>[1,2,3,4].map(w=>f(aggC(TAYp(yy,mm).filter(c=>wkOf(+c.date.slice(8,10))===w))));
   const W4=["W1","W2","W3","W4"];
+  const alerts=(()=>{const t=new Date();t.setHours(0,0,0,0);const out=[];C.forEach(c=>{if(!c.date)return;const df=Math.round((new Date(c.date.slice(0,10)+"T00:00")-t)/864e5);
+    if(c.status==="draf"||c.status==="ide"){if(df<0)out.push({c,df,col:"var(--bad)",t:"Terlambat "+(-df)+" hari"});else if(df===0)out.push({c,df,col:"#d97706",t:"Hari ini"});else if(df<=2)out.push({c,df,col:"#d97706",t:df===1?"Besok":"H-"+df})}
+    else if(c.status==="jadwal"&&new Date(c.date)<new Date())out.push({c,df,col:"#d97706",t:"Belum ditandai tayang"})});
+    return out.sort((x,z)=>x.df-z.df)})();
   const pn=[...new Set([...pillars().map(p=>p.name),...TT.map(c=>c.pillar||"Tanpa pilar")])];
   const pit=pn.map((n,i)=>{const a=aggC(TT.filter(c=>(c.pillar||"Tanpa pilar")===n));return[n+" · ER "+pc1(a.er),a.views,COL[i%COL.length]]});
   const TA=TAY(hy,hmn),plt=PLAT.map((p,i)=>{const a=aggC(TA.filter(c=>c.platform===p));return[p+" · ER "+pc1(a.er),a.views,hp&&hp!==p?"var(--line)":COL[i%COL.length]]});
@@ -466,6 +541,7 @@ function home(s){
   ${lanj?`<div class="lanj"><div class="th">📄<br>${e(lanj.format)} · ${e(lanj.platform)}</div><div class="t"><b style="font-size:16px">${e(lanj.title)}</b><br><small>Draf • ${fmt(lanj.date)}${lanj.date&&new Date(lanj.date)<new Date()?' • <span class="late">Terlambat</span>':""}</small></div>${lk(lanj.link)?`<a class="btn g" href="${e(lk(lanj.link))}" target="_blank" rel="noopener">Link draf</a>`:""}<button class="buka" data-edit="${lanj.id}">Buka</button></div>`:`<div class="empty"><p>Tidak ada draf yang sedang dikerjakan.</p></div>`}
   <h3>Pipeline konten</h3>${C.length?`<div class="pipe">${Object.keys(ST).map(k=>{const L=pl(k);return`<div class="col"><h5>${ST[k]}${k==="tayang"?` · Week ${s.w}`:""}<span class="mut">${L.length}</span></h5>${L.map(c=>`<div class="it"><button class="x" style="padding:0;text-align:left;color:inherit" data-edit="${c.id}">${e(c.title)}</button><small>${e(c.platform)} · ${e(c.format)}</small></div>`).join("")||'<small class="mut">Kosong</small>'}</div>`}).join("")}</div>`:emptyBox()}
   </div><div style="display:flex;flex-direction:column;gap:14px">
+  <section class="card"><h4>Perlu perhatian <span class="tag">${alerts.length}</span></h4>${alerts.length?`<ul class="al">${alerts.slice(0,5).map(a=>`<li><button class="x" data-edit="${a.c.id}">${e(a.c.title)}</button>${badge(a.t,a.col)}<span class="mut">${e(a.c.platform)} · ${dshort(a.c.date)}${a.c.pic?" · "+e(a.c.pic):""} · checklist ${ckOf(a.c).size}/${CKS.length}</span></li>`).join("")}</ul>${alerts.length>5?`<div class="mut" style="margin-top:10px;font-size:12px">+${alerts.length-5} lainnya, lihat di menu Konten.</div>`:""}`:'<p class="mut" style="margin:10px 0 0;font-size:13px">Aman. Tidak ada draf yang mendekati tenggat.</p>'}</section>
   <section class="card"><h4>Target mingguan <span class="tag">Week ${s.w}</span></h4><div class="tw"><div class="tr" style="background:conic-gradient(var(--pri) ${Math.min(1,s.wd/T)*360}deg,var(--soft) 0)"><i>${s.wd}/${T}</i></div><div style="font-size:12px"><b>${left?"Terus semangat!":"Target tercapai!"}</b><br><span class="mut">Target: posting setiap hari (${s.a}–${s.b} ${MON[s.m-1]}). ${s.streak} hari beruntun.</span></div></div>
   <div class="days">${dots.join("")}</div></section>
   <section class="card"><h4>Konten terbaik <span style="display:flex;gap:4px"><button class="pill ${hsort==="views"?"on":""}" data-hs="views" style="padding:3px 10px;font-size:11px">Views</button><button class="pill ${hsort==="er"?"on":""}" data-hs="er" style="padding:3px 10px;font-size:11px">ER</button></span></h4><ul class="top5">${top.map((c,i)=>`<li><span class="rk">${i+1}</span><span class="t"><b>${e(c.title)}</b><span>${e(c.format)} · ER ${pc1(erOf(c))}</span></span><b>${nf(c.views)}</b></li>`).join("")||'<li class="mut">Belum ada konten tayang bulan ini dengan data views.</li>'}</ul></section></div></div>`;
@@ -493,7 +569,7 @@ function homeOld(s){
 }
 function list(){
   const[y,m]=pm.split("-").map(Number);
-  const L=C.filter(c=>match(c)&&inP(c)&&(!pf||c.pillar===pf)&&(!plf||c.platform===plf)&&(!stf||c.status===stf)).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
+  const L=C.filter(c=>match(c)&&inP(c)&&(!pf||c.pillar===pf)&&(!plf||c.platform===plf)&&(!stf||c.status===stf)&&(!picf||c.pic===picf)).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
   const grid=X=>`<div class="cg">${X.map(ccard).join("")}</div>`;
   let body;
   if(pw===0){const U=L.filter(c=>!c.date);body=[1,2,3,4].map(w=>{const X=L.filter(c=>c.date&&wkOf(+c.date.slice(8,10))===w),[a,b]=wkRange(y,m,w);return X.length?`<h3>Week ${w} · ${a}–${b} ${MON[m-1]}</h3>`+grid(X):""}).join("")+(U.length?`<h3>Belum dijadwalkan</h3>`+grid(U):"")}
@@ -520,7 +596,7 @@ function analytics(){
   const pn=[...new Set([...pillars().map(p=>p.name),...T.map(c=>c.pillar||"Tanpa pilar")])];
   const pr=pn.map(n=>{const L=T.filter(c=>(c.pillar||"Tanpa pilar")===n);return{n,L,a:agg(L)}});
   const prow=pr.map(r=>`<tr><td style="text-align:left">${e(r.n)}</td><td>${r.a.n}</td><td>${fn(r.a.views)}</td><td>${fn(r.a.likes)}</td><td>${fn(r.a.comments)}</td><td>${fn(r.a.shares)}</td><td>${fn(r.a.saves)}</td><td>${pc1(r.a.er)}</td></tr>`).join("");
-  return`<div class="bar"><h2>Analytics</h2><span class="tag">${per}</span></div>${fbar()}
+  return`<div class="bar"><h2>Analytics</h2><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">${per}</span><button class="btn g noprint" data-a="sum">Ringkasan bulanan</button></span></div>${fbar()}
   <div class="card"><h4>Statistik keseluruhan <span class="mut">semua platform</span></h4><div class="mg">${mg(agg(T),agg(PT))}</div></div>
   <div class="pc">${["Instagram","TikTok","YouTube","Threads"].map(p=>{const L=T.filter(c=>c.platform===p);return`<div class="card"><h4><span><span style="color:${ic[p]}">●</span> ${p}</span></h4>${L.length?`<div class="mg">${mg(agg(L),agg(PT.filter(c=>c.platform===p)))}</div>`:'<span class="mut">Belum ada konten tayang di periode ini.</span>'}</div>`}).join("")}</div>
   <div class="card" style="margin-top:14px"><h4>Ringkasan per pilar <span class="mut">komposisi dan performa</span></h4><div class="sc"><table class="rt" style="min-width:560px"><thead><tr><th style="text-align:left">Pilar</th><th>Konten</th><th>Views</th><th>Like</th><th>Komen</th><th>Share</th><th>Save</th><th>ER</th></tr></thead><tbody>${prow}</tbody></table></div>
@@ -532,10 +608,20 @@ function analyticsOld(){
   return`<div class="bar"><h2>Analytics</h2></div><div class="grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px"><div class="card"><span class="mut">Konten tayang</span><h2 style="margin:4px 0 0">${T.length}</h2></div><div class="card"><span class="mut">Total views</span><h2 style="margin:4px 0 0">${nf(tv)}</h2></div><div class="card"><span class="mut">Rata-rata ER</span><h2 style="margin:4px 0 0">${er}%</h2></div></div>
   <div class="card"><h4>Views per platform</h4>${Object.entries(by).map(([k,v])=>`<div style="margin:8px 0"><div class="mut">${e(k)} · ${nf(v)}</div><div class="pb" style="max-width:none;background:var(--soft)"><div style="width:${v/mx*100}%;background:var(--pri)"></div></div></div>`).join("")||'<span class="mut">Belum ada data. Ubah status konten menjadi Tayang dan isi views.</span>'}</div>`;
 }
+function syncReport(j){
+  const w=j.win||{},nf2=j.notFound||[],bl=j.badLink||[];
+  $("#f").innerHTML=`<b style="font-size:16px">Hasil sinkron insight</b>
+  <p style="margin:10px 0 0"><b>${j.updated||0}</b> konten diperbarui.</p>
+  ${nf2.length?`<h4 style="margin:14px 0 4px;font-size:13px">Belum ditemukan di data Windsor (${nf2.length})</h4><ul style="margin:0;padding-left:18px">${nf2.map(x=>`<li>${e(x.title||"(tanpa judul)")} <span class="mut">· kode ${e(x.code)}</span></li>`).join("")}</ul><p class="mut" style="font-size:12px;margin:6px 0 0">Link sudah dikenali, tetapi kodenya tidak ada di data yang dikirim Windsor. Biasanya data postingan baru belum disertakan Windsor atau Instagram. Coba lagi beberapa jam kemudian.</p>`:""}
+  ${bl.length?`<h4 style="margin:14px 0 4px;font-size:13px">Link bukan format postingan Instagram (${bl.length})</h4><ul style="margin:0;padding-left:18px">${bl.map(x=>`<li>${e(x)}</li>`).join("")}</ul><p class="mut" style="font-size:12px;margin:6px 0 0">Gunakan link berbentuk instagram.com/p/… atau instagram.com/reel/…</p>`:""}
+  ${w.rows!=null?`<h4 style="margin:14px 0 4px;font-size:13px">Data dari Windsor</h4><ul style="margin:0;padding-left:18px" class="mut"><li>${w.rows} baris, ${w.posts} postingan berbeda</li>${w.newest&&w.newest.length?`<li>Terbaru: ${w.newest.map(e).join(" · ")}</li>`:""}<li>Percobaan ulang dengan rentang tanggal: ${w.retry?"ya":"tidak"}</li>${w.fields?`<li>Kolom diterima: ${e(w.fields)}</li>`:""}</ul>`:""}
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button type="button" class="btn" id="aa">Tutup</button></div>`;
+  if(!$("#dlg").open)$("#dlg").showModal();$("#aa").onclick=()=>$("#dlg").close();
+}
 async function syncNow(){
   if(!API_OK){toast("Hubungkan Google Sheet dulu");return}
   toast("Mengambil insight terbaru…");
-  try{const r=await fetch(API_URL+"?action=sync&t="+Date.now()),j=await r.json();if(!j.ok)throw new Error(j.error||"gagal");last="";await sync();toast(j.updated?j.updated+" konten diperbarui":(j.msg||"Tidak ada konten yang perlu diperbarui"))}
+  try{const r=await fetch(API_URL+"?action=sync&t="+Date.now()),j=await r.json();if(!j.ok)throw new Error(j.error||"gagal");last="";await sync();if((j.notFound&&j.notFound.length)||(j.badLink&&j.badLink.length))syncReport(j);else toast(j.updated?j.updated+" konten diperbarui":(j.msg||"Tidak ada konten yang perlu diperbarui"))}
   catch(x){toast("Gagal sinkron: "+(x.message||x))}
 }
 // ---- report ----
@@ -627,6 +713,8 @@ function form(c){
   <div class="two"><div><label for="a4">Status</label><select id="a4">${Object.keys(ST).map(k=>`<option value="${k}" ${k===(c.status||"draf")?"selected":""}>${ST[k]}</option>`).join("")}</select></div>
   <div><label for="a5">Jadwal</label><input id="a5" type="datetime-local" value="${e(c.date)}"></div></div>
   <div class="two"><div><label for="pl">Pilar</label><select id="pl"><option value="">(Pilih pilar)</option>${so(pln,c.pillar)}</select></div><div><label for="a6">Campaign</label><select id="a6"><option value="">(Tanpa campaign)</option>${so(cl,cv)}<option value="__new">+ Campaign baru…</option></select></div></div><div class="mut" id="pld" style="margin-top:4px"></div><div id="ncw" hidden><label for="nc">Nama campaign baru</label><input id="nc"></div>
+  <label for="pic">PIC (penanggung jawab)</label><input id="pic" list="picl" placeholder="Nama PIC" autocomplete="off" value="${e(c.pic)}"><datalist id="picl">${pics().map(x=>`<option value="${e(x)}">`).join("")}</datalist>
+  <label>Checklist produksi</label><div class="ckf">${CKS.map(([k,l])=>`<label class="ckl"><input type="checkbox" value="${k}" ${ckOf(c).has(k)?"checked":""}>${l}</label>`).join("")}</div>
   <label for="a7">Link draf konten (untuk PIC upload)</label><input id="a7" type="url" placeholder="https://drive.google.com/…" value="${e(c.link)}">
   <label for="lp">Link postingan Instagram (insight terisi otomatis)</label><input id="lp" type="url" placeholder="https://www.instagram.com/p/…" value="${e(c.postLink)}"><div class="mut" style="margin-top:4px">Isi setelah konten tayang. Angka hasil akan diperbarui otomatis tiap jam dan menimpa isian manual.</div>
   <div style="margin-top:12px"><button type="button" class="btn g" id="rt">${open?"Sembunyikan hasil ▴":"Tampilkan hasil ▾"}</button></div>
@@ -644,7 +732,7 @@ function form(c){
     const l=$("#a7").value.trim();if(l&&!/^https?:\/\//i.test(l)){toast("Link harus diawali https://");return}
     let cname=$("#a6").value;
     if(cname==="__new"){cname=$("#nc").value.trim();if(!cname){toast("Isi nama campaign baru");return}const ex=CP.find(x=>(x.name||"").trim().toLowerCase()===cname.toLowerCase());if(ex)cname=ex.name;else put("campaigns",nid(),{name:cname,status:"berjalan",start:"",end:"",platforms:$("#a2").value,notes:""})}
-    const d={title:$("#a1").value.trim(),platform:$("#a2").value,format:$("#a3").value,status:$("#a4").value,date:$("#a5").value,campaign:cname,pillar:$("#pl").value,createdAt:c.createdAt||Date.now()};
+    const d={title:$("#a1").value.trim(),platform:$("#a2").value,format:$("#a3").value,status:$("#a4").value,date:$("#a5").value,campaign:cname,pillar:$("#pl").value,pic:$("#pic").value.trim(),checklist:[...$("#f").querySelectorAll(".ckl input:checked")].map(x=>x.value).join(","),createdAt:c.createdAt||Date.now()};
     if(l)d.link=l;
     const pl=$("#lp").value.trim();if(pl&&!/^https?:\/\//i.test(pl)){toast("Link postingan harus diawali https://");return}
     if(pl)d.postLink=pl;if(c.syncedAt&&pl&&pl===c.postLink)d.syncedAt=c.syncedAt;
@@ -685,9 +773,9 @@ async function seedOld(){
   await put("ideas",nid(),{text:"Behind the scenes studio",at:Date.now()});toast("Data contoh ditambahkan");
 }
 async function csv(){
-  const h=["Judul","Platform","Format","Status","Jadwal","Week","Campaign","Pilar","Link draf","Views","Like","Komen","Share","Save","ER (%)"];
+  const h=["Judul","Platform","Format","Status","Jadwal","Week","Campaign","Pilar","PIC","Checklist","Link draf","Views","Like","Komen","Share","Save","ER (%)"];
   const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
-  const t="\ufeff"+[h,...C.map(c=>[c.title,c.platform,c.format,ST[c.status],c.date,c.date?"Week "+wkOf(+c.date.slice(8,10)):"",c.campaign,c.pillar,c.link,c.views,c.likes,c.comments,c.shares,c.saves,erOf(c).toFixed(2)])].map(r=>r.map(q).join(",")).join("\n");
+  const t="\ufeff"+[h,...C.map(c=>[c.title,c.platform,c.format,ST[c.status],c.date,c.date?"Week "+wkOf(+c.date.slice(8,10)):"",c.campaign,c.pillar,c.pic,ckOf(c).size+"/"+CKS.length,c.link,c.views,c.likes,c.comments,c.shares,c.saves,erOf(c).toFixed(2)])].map(r=>r.map(q).join(",")).join("\n");
   try{const u=URL.createObjectURL(new Blob([t],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download="content-planner.csv";a.click();URL.revokeObjectURL(u);toast("File CSV diunduh")}catch(x){toast("Gagal mengunduh")}
 }
 async function csvOld(){
@@ -702,15 +790,15 @@ document.addEventListener("click",ev=>{
   const v=g("data-v"),ed=g("data-edit"),a=g("data-a"),dn=g("data-dn"),di=g("data-di"),go=g("data-go");
   const wk=g("data-w");if(wk!==null){pw=+wk;draw();return}
   const rpv=g("data-rp");if(rpv){rp=rpv;draw();return}const rw=g("data-rw");if(rw)return repForm(+rw);if(v==="exp")return csv();
-  const hmv=g("data-hm");if(hmv!==null&&hmv!==undefined){if(hmv==="0"){hm=curYM();hp=""}else hm=shiftYM(hm,+hmv);if(hm>curYM())hm=curYM();draw();return}const hs=g("data-hs");if(hs){hsort=hs;draw();return}const kk=g("data-k");if(kk){kNav(kk);return}const kvv=g("data-kv");if(kvv){kv=kvv;draw();return}const nd=g("data-nd");if(nd){if($("#dlg").open)$("#dlg").close();return form({date:nd+"T09:00"})}const dd=g("data-day");if(dd)return dayForm(dd);const ecp=g("data-ecp");if(ecp)return campForm(CP.find(x=>x.id===ecp));const cd=g("data-cid");if(cd){cid=cd;view="campaign";draw();return}if(v){view=v;if(v==="campaign")cid=null;draw();return}
+  const ckv=g("data-ck");if(ckv){const[cid2,ck]=ckv.split("|"),cc=C.find(x=>x.id===cid2);if(cc){const st=ckOf(cc);st.has(ck)?st.delete(ck):st.add(ck);put("contents",cid2,{checklist:[...st].join(",")},true)}return}const hmv=g("data-hm");if(hmv!==null&&hmv!==undefined){if(hmv==="0"){hm=curYM();hp=""}else hm=shiftYM(hm,+hmv);if(hm>curYM())hm=curYM();draw();return}const hs=g("data-hs");if(hs){hsort=hs;draw();return}const kk=g("data-k");if(kk){kNav(kk);return}const kvv=g("data-kv");if(kvv){kv=kvv;draw();return}const nd=g("data-nd");if(nd){if($("#dlg").open)$("#dlg").close();return form({date:nd+"T09:00"})}const dd=g("data-day");if(dd)return dayForm(dd);const ecp=g("data-ecp");if(ecp)return campForm(CP.find(x=>x.id===ecp));const cd=g("data-cid");if(cd){cid=cd;view="campaign";draw();return}if(v){view=v;if(v==="campaign")cid=null;draw();return}
   if(ed){if($("#dlg").open)$("#dlg").close();return form(C.find(c=>c.id===ed))}
-  if(a==="rst"){pf="";plf="";stf="";draw();return}if(a==="newcp")return campForm();if(a==="cback"){cid=null;draw();return}if(a==="pil")return pilForm();if(a==="sync")return syncNow();if(a==="print")return window.print();if(a==="imp")return impForm();if(a==="new")return form();
+  if(a==="sum")return sumForm();if(a==="sumcopy")return sumCopy();if(a==="sumprint")return sumPrint();if(a==="rst"){pf="";plf="";stf="";picf="";draw();return}if(a==="newcp")return campForm();if(a==="cback"){cid=null;draw();return}if(a==="pil")return pilForm();if(a==="sync")return syncNow();if(a==="print")return window.print();if(a==="imp")return impForm();if(a==="new")return form();
   if(a==="seed")return seed();
   if(a==="idea"){const t=$("#ni").value.trim();if(t){put("ideas",nid(),{text:t,at:Date.now()});toast("Ide disimpan")}return}
   const en=g("data-en");if(en)return noteForm(N.find(x=>x.id===en));if(dn)return del("notes",dn);if(di)return del("ideas",di);
   if(go){const i=I.find(x=>x.id===go);del("ideas",go);put("contents",nid(),{title:i.text,platform:"Instagram",format:"Feed",status:"draf",date:"",campaign:"",views:0,er:0,createdAt:Date.now()});view="konten";draw();toast("Ide dipindah ke Konten")}
 });
-document.addEventListener("change",ev=>{if(ev.target.id==="hpI"){hp=ev.target.value;draw();return}if(ev.target.id==="pfI"){pf=ev.target.value;draw();return}if(ev.target.id==="plfI"){plf=ev.target.value;draw();return}if(ev.target.id==="stfI"){stf=ev.target.value;draw();return}if(ev.target.id==="pwI"){pw=+ev.target.value;draw();return}if(ev.target.id==="rmI"&&ev.target.value){rm=ev.target.value;draw();return}if(ev.target.id==="pmI"&&ev.target.value){pm=ev.target.value;draw();return}const id=ev.target.dataset.st;if(id)put("contents",id,{status:ev.target.value},true)});
+document.addEventListener("change",ev=>{if(ev.target.id==="hpI"){hp=ev.target.value;draw();return}if(ev.target.id==="picI"){picf=ev.target.value;draw();return}if(ev.target.id==="smI"&&ev.target.value){sumForm(ev.target.value);return}if(ev.target.id==="pfI"){pf=ev.target.value;draw();return}if(ev.target.id==="plfI"){plf=ev.target.value;draw();return}if(ev.target.id==="stfI"){stf=ev.target.value;draw();return}if(ev.target.id==="pwI"){pw=+ev.target.value;draw();return}if(ev.target.id==="rmI"&&ev.target.value){rm=ev.target.value;draw();return}if(ev.target.id==="pmI"&&ev.target.value){pm=ev.target.value;draw();return}const id=ev.target.dataset.st;if(id)put("contents",id,{status:ev.target.value},true)});
 $("#new").onclick=()=>form();$("#exp").onclick=csv;
 function noteForm(n){n=n||{};$("#f").innerHTML=`<h3 style="margin:0 0 6px">${n.id?"Ubah catatan":"Catatan baru"}</h3><label for="nt">Isi catatan</label><textarea id="nt" rows="4" required>${e(n.text)}</textarea><div style="display:flex;gap:8px;margin-top:16px;justify-content:space-between"><span>${n.id?'<button type="button" class="btn r" id="nd">Hapus</button>':""}</span><span><button type="button" class="btn g" id="aa">Batal</button> <button class="btn" id="ab">Simpan</button></span></div>`;$("#dlg").showModal();$("#nt").focus();$("#aa").onclick=()=>$("#dlg").close();if(n.id)$("#nd").onclick=()=>{del("notes",n.id);$("#dlg").close()};$("#ab").onclick=ev=>{const t=$("#nt").value.trim();if(!t)return;ev.preventDefault();put("notes",n.id||nid(),{text:t,at:n.at||Date.now()});$("#dlg").close();toast("Catatan disimpan")}}
 $("#addNote").onclick=()=>noteForm();
