@@ -239,7 +239,7 @@ const inter=c=>["likes","comments","shares","saves"].reduce((a,k)=>a+(+c[k]||0),
 const hasI=c=>["likes","comments","shares","saves"].some(k=>c[k]!=null);
 const erOf=c=>+c.views>0?(hasI(c)?inter(c)/c.views*100:(+c.er||0)):0;
 const ago=t=>{if(!t)return"";const m=Math.round((Date.now()-t)/6e4);return m<1?"baru saja":m<60?m+" menit lalu":m<1440?Math.round(m/60)+" jam lalu":Math.round(m/1440)+" hari lalu"};
-const insChips=c=>{if(!c.postLink||c.status!=="tayang")return"";const has=c.syncedAt;return has?`<span class="mut" style="flex-basis:100%">Views ${nf(c.views)} · Like ${fn(c.likes||0)} · Komen ${fn(c.comments||0)} · Share ${fn(c.shares||0)} · Save ${fn(c.saves||0)} · ER ${erOf(c).toFixed(1).replace(".",",")}% · <span class="tag">Otomatis · ${ago(c.syncedAt)}</span></span>`:`<span class="mut" style="flex-basis:100%">Menunggu sinkron insight pertama (maks. 1 jam)</span>`};
+const insChips=c=>{if(!c.postLink||c.status!=="tayang")return"";const has=c.syncedAt;return has?`<span class="mut" style="flex-basis:100%">Views ${nf(c.views)} · Like ${fn(c.likes||0)} · Komen ${fn(c.comments||0)} · Share ${fn(c.shares||0)} · Save ${fn(c.saves||0)} · ER ${erOf(c).toFixed(1).replace(".",",")}% · <span class="tag">${c.platform==="Instagram"?"Otomatis":"Impor"} · ${ago(c.syncedAt)}</span></span>`:`<span class="mut" style="flex-basis:100%">${c.platform==="Instagram"?"Menunggu sinkron insight pertama (maks. 1 jam)":"Belum ada data insight. Isi manual atau pakai Impor TikTok."}</span>`};
 const lk=l=>/^https?:\/\//i.test(l||"")?l:"";
 const inP=c=>{if(!c.date)return pw===0;const d=new Date(c.date);return d.getFullYear()+"-"+pad(d.getMonth()+1)===pm&&(pw===0||wkOf(d.getDate())===pw)};
 function fbar(x){const[y,m]=pm.split("-").map(Number);return`<div class="fl"><input type="month" id="pmI" value="${pm}" aria-label="Bulan" style="width:auto"><select id="pwI" aria-label="Periode" style="width:auto"><option value="0" ${pw===0?"selected":""}>Semua minggu</option>${[1,2,3,4].map(w=>{const[a,b]=wkRange(y,m,w);return`<option value="${w}" ${pw===w?"selected":""}>Week ${w} (${a}–${b})</option>`}).join("")}</select>${x||""}</div>`}
@@ -393,7 +393,7 @@ function ccard(c){
   <div class="cc-m"><div><span class="l">Tanggal</span><b>${dshort(c.date)}</b></div><div><span class="l">Platform</span><b style="color:${PCOL[c.platform]||"inherit"}">${e(c.platform)}</b></div><div><span class="l">Format</span><b>${e(c.format)}</b></div></div>
   <div class="cc-p"><span class="pic">PIC <b>${c.pic?e(c.pic):"–"}</b></span><span class="ckb">${CKS.map(([k,l,sh])=>`<button type="button" class="${ckOf(c).has(k)?"on":""}" data-ck="${c.id}|${k}" title="${l}" aria-pressed="${ckOf(c).has(k)}">${sh}</button>`).join("")}</span></div>
   <div class="cc-i">${[["Views","views"],["Like","likes"],["Komen","comments"],["Share","shares"],["Save","saves"]].map(([l,k])=>`<div><span class="l">${l}</span><b>${v(k)}</b></div>`).join("")}<div><span class="l">ER</span><b>${er}</b></div></div>
-  ${lk(c.link)||auto?`<div class="cc-f">${lk(c.link)?`<a class="btn g" href="${e(lk(c.link))}" target="_blank" rel="noopener">Link draf</a>`:""}${auto?`<span class="tag" style="margin-left:auto">Otomatis · ${ago(c.syncedAt)}</span>`:""}</div>`:""}</div>`;
+  ${lk(c.link)||auto?`<div class="cc-f">${lk(c.link)?`<a class="btn g" href="${e(lk(c.link))}" target="_blank" rel="noopener">Link draf</a>`:""}${auto?`<span class="tag" style="margin-left:auto">${c.platform==="Instagram"?"Otomatis":"Impor"} · ${ago(c.syncedAt)}</span>`:""}</div>`:""}</div>`;
 }
 const campItems=cp=>C.filter(c=>(c.campaign||"").trim().toLowerCase()===(cp.name||"").trim().toLowerCase());
 function pbar(l,cur,t,f){if(!(+t>0))return"";const p=Math.min(100,cur/t*100);return`<div class="cpb"><div class="cpl"><span>${l}</span><span>${f(cur)} / ${f(+t)}</span></div><div class="pb" style="max-width:none;margin:0"><div style="width:${p}%"></div></div></div>`}
@@ -574,7 +574,7 @@ function list(){
   let body;
   if(pw===0){const U=L.filter(c=>!c.date);body=[1,2,3,4].map(w=>{const X=L.filter(c=>c.date&&wkOf(+c.date.slice(8,10))===w),[a,b]=wkRange(y,m,w);return X.length?`<h3>Week ${w} · ${a}–${b} ${MON[m-1]}</h3>`+grid(X):""}).join("")+(U.length?`<h3>Belum dijadwalkan</h3>`+grid(U):"")}
   else body=L.length?grid(L):"";
-  return`<div class="bar"><h2>Konten</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" data-a="pil">Atur pilar</button><button class="btn g" data-a="sync">Perbarui insight</button><button class="btn" data-a="new">+ Konten baru</button></span></div>${fbar(ffilters())}`+(C.length?(body||'<div class="empty">Tidak ada konten di periode ini.</div>'):emptyBox());
+  return`<div class="bar"><h2>Konten</h2><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" data-a="pil">Atur pilar</button><button class="btn g" data-a="tk">Impor TikTok</button><button class="btn g" data-a="sync">Perbarui insight</button><button class="btn" data-a="new">+ Konten baru</button></span></div>${fbar(ffilters())}`+(C.length?(body||'<div class="empty">Tidak ada konten di periode ini.</div>'):emptyBox());
 }
 function listOld(){
   const L=C.filter(match).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -616,6 +616,70 @@ function syncReport(j){
   ${bl.length?`<h4 style="margin:14px 0 4px;font-size:13px">Link bukan format postingan Instagram (${bl.length})</h4><ul style="margin:0;padding-left:18px">${bl.map(x=>`<li>${e(x)}</li>`).join("")}</ul><p class="mut" style="font-size:12px;margin:6px 0 0">Gunakan link berbentuk instagram.com/p/… atau instagram.com/reel/…</p>`:""}
   ${w.rows!=null?`<h4 style="margin:14px 0 4px;font-size:13px">Data dari Windsor</h4><ul style="margin:0;padding-left:18px" class="mut"><li>${w.rows} baris, ${w.posts} postingan berbeda</li>${w.newest&&w.newest.length?`<li>Terbaru: ${w.newest.map(e).join(" · ")}</li>`:""}<li>Percobaan ulang dengan rentang tanggal: ${w.retry?"ya":"tidak"}</li>${w.fields?`<li>Kolom diterima: ${e(w.fields)}</li>`:""}</ul>`:""}
   <div style="display:flex;justify-content:flex-end;margin-top:16px"><button type="button" class="btn" id="aa">Tutup</button></div>`;
+  if(!$("#dlg").open)$("#dlg").showModal();$("#aa").onclick=()=>$("#dlg").close();
+}
+// ---- impor TikTok (hasil ekspor TikTok Studio) ----
+const TKH={title:["video title","judul video","title","judul"],link:["video link","link video","tautan video","video url"],time:["post time","waktu posting","waktu unggah","post date"],views:["video views","tayangan video","views","tayangan"],likes:["likes","suka"],comments:["comments","komentar"],shares:["shares","bagikan","dibagikan"],saves:["add to favorites","favorites","favorit","ditambahkan ke favorit","saves"]};
+const tkId=u=>(/video\/(\d+)/.exec(String(u||""))||[])[1]||"";
+function csvRows(t,d){const R=[];let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&f==="")q=true;
+    else if(ch===d){row.push(f);f=""}
+    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(x=>x.trim()!==""))R.push(row);row=[]}
+    else f+=ch}
+  row.push(f);if(row.some(x=>x.trim()!==""))R.push(row);return R}
+function tkParse(txt){
+  txt=String(txt||"").replace(/^﻿/,"");const first=txt.split(/\r?\n/)[0]||"";
+  const d=first.includes("\t")?"\t":((first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",");
+  const R=csvRows(txt,d);if(!R.length)return{rows:[]};
+  const norm=x=>String(x||"").trim().toLowerCase(),hd=R[0].map(norm),ix={};
+  Object.keys(TKH).forEach(k=>{const i=hd.findIndex(h=>TKH[k].includes(h));if(i>=0)ix[k]=i});
+  let body=R;
+  if(ix.views!=null)body=R.slice(1);
+  else{Object.assign(ix,{title:0,link:1,time:2,views:3,likes:4,comments:5,shares:6,saves:7});if(!/^\d/.test(String(R[0][3]||"").trim()))body=R.slice(1)}
+  const num=v=>{const x=String(v==null?"":v).replace(/[^\d]/g,"");return x?Number(x):0};
+  const rows=body.map(r=>{const g=k=>ix[k]!=null?String(r[ix[k]]==null?"":r[ix[k]]).trim():"",link=g("link"),t=/(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:[ T,]+(\d{1,2}):(\d{2}))?/.exec(g("time")),dd=t?`${t[1]}-${pad(+t[2])}-${pad(+t[3])}`:"";
+    return{title:g("title"),link,vid:tkId(link),date:dd,ts:t?`${dd}T${pad(+(t[4]||9))}:${t[5]||"00"}`:"",views:num(g("views")),likes:num(g("likes")),comments:num(g("comments")),shares:num(g("shares")),saves:num(g("saves"))}}).filter(x=>x.vid||x.date||x.title);
+  return{rows}}
+function tkPlan(rows,mk){
+  const T=C.filter(c=>c.platform==="TikTok"),byId={};T.forEach(c=>{const v=tkId(c.postLink);if(v&&!byId[v])byId[v]=c});
+  const used=new Set(),out={link:[],date:[],fresh:[],skip:[]},left=[];
+  rows.forEach(r=>{const c=r.vid&&byId[r.vid];if(c&&!used.has(c.id)){used.add(c.id);out.link.push({r,c})}else left.push(r)});
+  const cand=T.filter(c=>!tkId(c.postLink)&&!used.has(c.id)&&(c.status==="tayang"||c.status==="jadwal")&&c.date),rest=[];
+  left.forEach(r=>{if(!r.date){rest.push(r);return}
+    const cs=cand.filter(c=>c.date.slice(0,10)===r.date&&!used.has(c.id)),rs=left.filter(x=>x.date===r.date);
+    if(cs.length===1&&rs.length===1){used.add(cs[0].id);out.date.push({r,c:cs[0]})}else rest.push(r)});
+  (mk?out.fresh:out.skip).push(...rest);return out}
+function tkApply(P){
+  const now=Date.now(),items=[];
+  const fill=(c,r)=>{const d={...c,views:r.views,likes:r.likes,comments:r.comments,shares:r.shares,saves:r.saves,syncedAt:now,status:"tayang"};d.er=d.views>0?+(inter(d)/d.views*100).toFixed(2):0;if(r.link&&!d.postLink)d.postLink=r.link;return d};
+  P.link.forEach(({r,c})=>items.push({id:c.id,data:fill(c,r)}));
+  P.date.forEach(({r,c})=>items.push({id:c.id,data:fill(c,r)}));
+  P.fresh.forEach(r=>items.push({id:nid(),data:fill({title:(r.title||"(tanpa judul)").slice(0,150),platform:"TikTok",format:"Video",campaign:"",pillar:"",date:r.ts||"",createdAt:now},r)}));
+  if(items.length)putMany("contents",items);return items.length}
+function tkForm(){
+  $("#f").innerHTML=`<b style="font-size:16px">Impor data TikTok</b>
+  <ol class="mut" style="margin:10px 0 0;padding-left:18px;font-size:12px;line-height:1.55"><li>Di komputer, buka TikTok Studio, masuk ke Analytics, lalu unduh datanya (CSV atau Excel).</li><li>Buka file itu, salin semua baris termasuk judul kolom, lalu tempel di bawah. Atau pilih file .csv.</li><li>Cocokkan dulu di pratinjau, baru tekan Terapkan.</li></ol>
+  <label for="tkT">Tempel data</label><textarea id="tkT" rows="5" placeholder="Video title, Video link, Post time, Video views, Likes, Comments, Shares, Add to Favorites"></textarea>
+  <label for="tkF">atau pilih file CSV</label><input id="tkF" type="file" accept=".csv,.txt,text/csv">
+  <label class="ckl" style="margin-top:12px"><input type="checkbox" id="tkN">Buat konten baru untuk video yang belum ada di dashboard</label>
+  <div id="tkP"></div>
+  <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button type="button" class="btn g" id="aa">Tutup</button><button type="button" class="btn" id="tkOk" disabled>Terapkan</button></div>`;
+  let plan=null;
+  const lst=(a,f,n)=>a.length?`<ul style="margin:4px 0 0;padding-left:18px;font-size:12px" class="mut">${a.slice(0,n).map(f).join("")}</ul>${a.length>n?`<div class="mut" style="font-size:12px;padding-left:18px">+${a.length-n} lainnya</div>`:""}`:"";
+  const prev=()=>{const t=$("#tkT").value;plan=null;$("#tkOk").disabled=true;$("#tkOk").textContent="Terapkan";
+    if(!t.trim()){$("#tkP").innerHTML="";return}
+    const P=tkParse(t);if(!P.rows.length){$("#tkP").innerHTML='<p class="mut" style="margin-top:10px;font-size:12px">Tidak ada baris data yang terbaca. Pastikan baris judul kolom ikut disalin.</p>';return}
+    plan=tkPlan(P.rows,$("#tkN").checked);
+    const n=plan.link.length+plan.date.length+plan.fresh.length,st=[...plan.link,...plan.date].filter(x=>x.c.status!=="tayang").length;
+    $("#tkP").innerHTML=`<h4 style="margin:14px 0 4px;font-size:13px">Pratinjau: ${P.rows.length} baris terbaca</h4><ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.6" class="mut"><li>${plan.link.length} cocok lewat link video</li><li>${plan.date.length} cocok lewat tanggal tayang</li>${plan.fresh.length?`<li>${plan.fresh.length} dibuat sebagai konten baru</li>`:""}${plan.skip.length?`<li>${plan.skip.length} tidak ditemukan di dashboard, dilewati</li>`:""}${st?`<li>${st} konten berubah status menjadi Tayang</li>`:""}</ul>
+    ${plan.date.length?`<h4 style="margin:10px 0 0;font-size:12px">Cocok lewat tanggal (periksa apakah benar)</h4>${lst(plan.date,x=>`<li>${e(x.c.title)} ← ${e((x.r.title||"").slice(0,40))} · ${nf(x.r.views)} views</li>`,6)}`:""}
+    ${plan.skip.length?`<h4 style="margin:10px 0 0;font-size:12px">Dilewati</h4>${lst(plan.skip,r=>`<li>${e((r.title||r.link||"(tanpa judul)").slice(0,50))} · ${e(r.date)}</li>`,4)}<div class="mut" style="font-size:12px;padding-left:18px">Isi link video di konten terkait, atau centang opsi membuat konten baru.</div>`:""}`;
+    $("#tkOk").disabled=!n;$("#tkOk").textContent=n?`Terapkan (${n})`:"Terapkan"};
+  $("#tkT").oninput=prev;$("#tkN").onchange=prev;
+  $("#tkF").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$("#tkT").value=String(rd.result||"");prev()};rd.readAsText(f)};
+  $("#tkOk").onclick=()=>{if(!plan)return;const n=tkApply(plan);$("#dlg").close();toast(n+" konten TikTok diperbarui")};
   if(!$("#dlg").open)$("#dlg").showModal();$("#aa").onclick=()=>$("#dlg").close();
 }
 async function syncNow(){
@@ -716,7 +780,7 @@ function form(c){
   <label for="pic">PIC (penanggung jawab)</label><input id="pic" list="picl" placeholder="Nama PIC" autocomplete="off" value="${e(c.pic)}"><datalist id="picl">${pics().map(x=>`<option value="${e(x)}">`).join("")}</datalist>
   <label>Checklist produksi</label><div class="ckf">${CKS.map(([k,l])=>`<label class="ckl"><input type="checkbox" value="${k}" ${ckOf(c).has(k)?"checked":""}>${l}</label>`).join("")}</div>
   <label for="a7">Link draf konten (untuk PIC upload)</label><input id="a7" type="url" placeholder="https://drive.google.com/…" value="${e(c.link)}">
-  <label for="lp">Link postingan Instagram (insight terisi otomatis)</label><input id="lp" type="url" placeholder="https://www.instagram.com/p/…" value="${e(c.postLink)}"><div class="mut" style="margin-top:4px">Isi setelah konten tayang. Angka hasil akan diperbarui otomatis tiap jam dan menimpa isian manual.</div>
+  <label for="lp">Link postingan (Instagram atau TikTok)</label><input id="lp" type="url" placeholder="https://www.instagram.com/p/… atau https://www.tiktok.com/@akun/video/…" value="${e(c.postLink)}"><div class="mut" style="margin-top:4px">Isi setelah konten tayang. Instagram: angka diperbarui otomatis tiap jam dan menimpa isian manual. TikTok: pakai tombol Impor TikTok di menu Konten.</div>
   <div style="margin-top:12px"><button type="button" class="btn g" id="rt">${open?"Sembunyikan hasil ▴":"Tampilkan hasil ▾"}</button></div>
   <div class="res ${open?"o":""}" id="res"><div class="mut" style="margin-bottom:6px">Kosongkan kolom yang tidak ada (mis. Story tidak punya Save).</div>
    <div class="three">${rf("r1","Views","views")}${rf("r2","Like","likes")}${rf("r3","Komen","comments")}${rf("r4","Share","shares")}${rf("r5","Save","saves")}<div><label>ER (otomatis)</label><b id="erv" style="display:block;padding:9px 0">–</b></div></div></div>
@@ -792,7 +856,7 @@ document.addEventListener("click",ev=>{
   const rpv=g("data-rp");if(rpv){rp=rpv;draw();return}const rw=g("data-rw");if(rw)return repForm(+rw);if(v==="exp")return csv();
   const ckv=g("data-ck");if(ckv){const[cid2,ck]=ckv.split("|"),cc=C.find(x=>x.id===cid2);if(cc){const st=ckOf(cc);st.has(ck)?st.delete(ck):st.add(ck);put("contents",cid2,{checklist:[...st].join(",")},true)}return}const hmv=g("data-hm");if(hmv!==null&&hmv!==undefined){if(hmv==="0"){hm=curYM();hp=""}else hm=shiftYM(hm,+hmv);if(hm>curYM())hm=curYM();draw();return}const hs=g("data-hs");if(hs){hsort=hs;draw();return}const kk=g("data-k");if(kk){kNav(kk);return}const kvv=g("data-kv");if(kvv){kv=kvv;draw();return}const nd=g("data-nd");if(nd){if($("#dlg").open)$("#dlg").close();return form({date:nd+"T09:00"})}const dd=g("data-day");if(dd)return dayForm(dd);const ecp=g("data-ecp");if(ecp)return campForm(CP.find(x=>x.id===ecp));const cd=g("data-cid");if(cd){cid=cd;view="campaign";draw();return}if(v){view=v;if(v==="campaign")cid=null;draw();return}
   if(ed){if($("#dlg").open)$("#dlg").close();return form(C.find(c=>c.id===ed))}
-  if(a==="sum")return sumForm();if(a==="sumcopy")return sumCopy();if(a==="sumprint")return sumPrint();if(a==="rst"){pf="";plf="";stf="";picf="";draw();return}if(a==="newcp")return campForm();if(a==="cback"){cid=null;draw();return}if(a==="pil")return pilForm();if(a==="sync")return syncNow();if(a==="print")return window.print();if(a==="imp")return impForm();if(a==="new")return form();
+  if(a==="tk")return tkForm();if(a==="sum")return sumForm();if(a==="sumcopy")return sumCopy();if(a==="sumprint")return sumPrint();if(a==="rst"){pf="";plf="";stf="";picf="";draw();return}if(a==="newcp")return campForm();if(a==="cback"){cid=null;draw();return}if(a==="pil")return pilForm();if(a==="sync")return syncNow();if(a==="print")return window.print();if(a==="imp")return impForm();if(a==="new")return form();
   if(a==="seed")return seed();
   if(a==="idea"){const t=$("#ni").value.trim();if(t){put("ideas",nid(),{text:t,at:Date.now()});toast("Ide disimpan")}return}
   const en=g("data-en");if(en)return noteForm(N.find(x=>x.id===en));if(dn)return del("notes",dn);if(di)return del("ideas",di);
