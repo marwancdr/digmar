@@ -147,28 +147,35 @@ button.hc:hover{border-color:var(--pri)}
 .hd{display:flex;gap:2px;align-items:center;min-height:6px;font-size:9px}.hd i{width:6px;height:6px;border-radius:50%}
 .dli{display:flex;gap:8px;align-items:center;width:100%;text-align:left;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;background:var(--card)}
 .dli:hover{border-color:var(--pri)}
-.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));grid-auto-rows:1fr;gap:14px}
 .cc{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .cc[data-cid]{cursor:pointer}.cc[data-cid]:hover{border-color:var(--pri)}
 .cc-h{display:flex;align-items:center;gap:6px}
 .cc .ed{margin-left:auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mut);flex:none}
 .cc .ed:hover{background:var(--soft);color:var(--pri)}
-.cc-t{font-size:17px;font-weight:600;line-height:1.3;min-height:44px;overflow-wrap:anywhere}
+.cm{margin-left:auto;position:relative}.cm .ed{margin-left:0}
+.cm-l{display:none;position:absolute;right:0;top:34px;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);padding:6px;z-index:30}
+.cm.o .cm-l{display:block}.cm.o .cm-b{background:var(--soft);color:var(--pri)}
+.cm-i{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:8px;font-size:13px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.cm-i:hover,.cm-i:focus-visible{background:var(--soft);outline:0}.cm-i.dg{color:var(--bad)}
+.cm-s{height:1px;background:var(--line);margin:6px 4px}
+.cc-t{font-size:17px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.cc-t.c2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.cc-c{font-size:12px;color:var(--mut);min-height:1.5em;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cc-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cc .l{display:block;font-size:11px;color:var(--mut)}
 .cc-m b{font-size:13px;font-weight:600}
 .cc-i{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding-top:12px;border-top:1px solid var(--line)}
 .cc-i .l{font-size:10px}.cc-i b{font-size:13px;font-weight:600}
-.cc-f{display:flex;gap:8px;align-items:center}
+.cc-f{display:flex;gap:8px;align-items:center;margin-top:auto;height:32px}
 .cc-f .btn{padding:6px 12px;font-size:12px}
 .bg{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
 .pl{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .cpb{margin-top:4px}.cpl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-bottom:4px}
 .dl{font-size:11px;display:block;min-height:16px}
-.cc-p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
-.cc-p .pic{color:var(--mut)}.cc-p .pic b{color:var(--ink);font-weight:600}
-.ckb{display:flex;gap:4px;flex-wrap:wrap}
-.ckb button{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.cc-p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;font-size:12px;min-height:26px}
+.cc-p .pic{color:var(--mut);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc-p .pic b{color:var(--ink);font-weight:600}
+.ckb{display:flex;gap:4px;flex-wrap:nowrap;flex:none}
+.ckb button{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
 .ckb button.on{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:transparent;color:var(--ok);font-weight:600}
 .ckf{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}
 dialog .ckl{display:inline-flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:13px}
@@ -191,7 +198,7 @@ dialog.wide{width:min(660px,94vw);max-height:88vh;overflow-y:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--ink:#0f172a;--mut:#64748b;--soft:#eef2ff;--line:#e7ebf3;--amber:#fff7e0;--bar:#f8fafc;--pri:#4f6bed;color-scheme:light}
 body.psum .app,body.psum dialog{display:none!important}body.psum #psum{display:block;padding:24px;color:#0f172a;font-size:13px}#psum h2{margin:0 0 4px}#psum h4{margin:16px 0 6px;font-size:13px}#psum ul{margin:0;padding-left:18px}#psum li{margin:3px 0}
-aside,.top,.noprint,#warn,.toast{display:none!important}.app{display:block}main{padding:0}body{background:#fff}.card{break-inside:avoid}.pho{display:block}}
+aside,.top,.noprint,#warn,.toast,.cm{display:none!important}.app{display:block}main{padding:0}body{background:#fff}.card{break-inside:avoid}.pho{display:block}}
 </style>
 </head>
 <body>
@@ -388,12 +395,12 @@ function sumPrint(){if(!lastSum)return;$("#psum").innerHTML=sumHtml(lastSum);doc
 function ccard(c){
   const has=c.status==="tayang"&&(c.views!=null||hasI(c)),v=k=>has&&c[k]!=null?nf(c[k]):"–";
   const er=has&&+c.views>0?pc1(erOf(c)):"–",auto=c.postLink&&c.syncedAt;
-  return`<div class="cc"><div class="cc-h">${badge(ST[c.status]||c.status,SC[c.status]||"#64748b")}${c.pillar?`<span class="pl">${e(c.pillar)}</span>`:""}<button class="ed" data-edit="${c.id}" aria-label="Ubah konten" title="Ubah">${ico("edit")}</button></div>
-  <div><div class="cc-t">${e(c.title)}</div>${c.campaign?`<div class="mut">${e(c.campaign)}</div>`:""}</div>
+  return`<div class="cc"><div class="cc-h">${badge(ST[c.status]||c.status,SC[c.status]||"#64748b")}${c.pillar?`<span class="pl">${e(c.pillar)}</span>`:""}<div class="cm"><button class="ed cm-b" data-menu="${c.id}" aria-label="Menu konten" aria-haspopup="menu" aria-expanded="false" title="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div class="cm-l" role="menu"><button class="cm-i" role="menuitem" data-edit="${c.id}">Ubah</button>${lk(c.postLink)?`<a class="cm-i" role="menuitem" href="${e(lk(c.postLink))}" target="_blank" rel="noopener">Buka postingan</a>`:`<button class="cm-i" role="menuitem" data-edit="${c.id}" data-focus="lp">Tambah link postingan</button>`}${lk(c.link)?`<a class="cm-i" role="menuitem" href="${e(lk(c.link))}" target="_blank" rel="noopener">Buka link draf</a>`:`<button class="cm-i" role="menuitem" data-edit="${c.id}" data-focus="a7">Tambah link draf</button>`}<div class="cm-s"></div><button class="cm-i dg" role="menuitem" data-dm="${c.id}">Hapus</button></div></div></div>
+  <div><div class="cc-t c2" title="${e(c.title)}">${e(c.title)}</div><div class="cc-c" title="${e(c.campaign||"")}">${c.campaign?e(c.campaign):""}</div></div>
   <div class="cc-m"><div><span class="l">Tanggal</span><b>${dshort(c.date)}</b></div><div><span class="l">Platform</span><b style="color:${PCOL[c.platform]||"inherit"}">${e(c.platform)}</b></div><div><span class="l">Format</span><b>${e(c.format)}</b></div></div>
   <div class="cc-p"><span class="pic">PIC <b>${c.pic?e(c.pic):"–"}</b></span><span class="ckb">${CKS.map(([k,l,sh])=>`<button type="button" class="${ckOf(c).has(k)?"on":""}" data-ck="${c.id}|${k}" title="${l}" aria-pressed="${ckOf(c).has(k)}">${sh}</button>`).join("")}</span></div>
   <div class="cc-i">${[["Views","views"],["Like","likes"],["Komen","comments"],["Share","shares"],["Save","saves"]].map(([l,k])=>`<div><span class="l">${l}</span><b>${v(k)}</b></div>`).join("")}<div><span class="l">ER</span><b>${er}</b></div></div>
-  ${lk(c.link)||auto?`<div class="cc-f">${lk(c.link)?`<a class="btn g" href="${e(lk(c.link))}" target="_blank" rel="noopener">Link draf</a>`:""}${auto?`<span class="tag" style="margin-left:auto">${c.platform==="Instagram"?"Otomatis":"Impor"} · ${ago(c.syncedAt)}</span>`:""}</div>`:""}</div>`;
+  <div class="cc-f">${lk(c.link)?`<a class="btn g" href="${e(lk(c.link))}" target="_blank" rel="noopener">Link draf</a>`:""}${auto?`<span class="tag" style="margin-left:auto">${c.platform==="Instagram"?"Otomatis":"Impor"} · ${ago(c.syncedAt)}</span>`:""}</div></div>`;
 }
 const campItems=cp=>C.filter(c=>(c.campaign||"").trim().toLowerCase()===(cp.name||"").trim().toLowerCase());
 function pbar(l,cur,t,f){if(!(+t>0))return"";const p=Math.min(100,cur/t*100);return`<div class="cpb"><div class="cpl"><span>${l}</span><span>${f(cur)} / ${f(+t)}</span></div><div class="pb" style="max-width:none;margin:0"><div style="width:${p}%"></div></div></div>`}
@@ -403,7 +410,7 @@ const cplat=cp=>(cp.platforms||"").split(",").filter(Boolean).map(p=>`<span clas
 function campCard(cp){
   const it=campItems(cp),po=it.filter(c=>c.status==="tayang"),a=aggC(po),bars=cbars(cp,a);
   return`<div class="cc" data-cid="${cp.id}"><div class="cc-h">${badge(CST[cp.status]||cp.status,CSC[cp.status]||"#64748b")}<button class="ed" data-ecp="${cp.id}" aria-label="Ubah campaign" title="Ubah">${ico("edit")}</button></div>
-  <div><div class="cc-t">${e(cp.name)}</div><div class="mut">${cper(cp)}</div></div>
+  <div><div class="cc-t c2" title="${e(cp.name)}">${e(cp.name)}</div><div class="cc-c">${cper(cp)}</div></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;min-height:22px">${cplat(cp)}</div>
   <div class="cc-i" style="grid-template-columns:repeat(3,1fr)"><div><span class="l">Konten</span><b>${it.length}</b></div><div><span class="l">Tayang</span><b>${po.length}</b></div><div><span class="l">Views</span><b>${nf(a.views)}</b></div></div>
   <div>${bars||'<span class="mut">Belum ada target. Klik ikon ubah untuk mengisi.</span>'}</div></div>`;
@@ -852,10 +859,15 @@ async function csvOld(){
 document.addEventListener("click",ev=>{
   const g=k=>{const b=ev.target.closest("["+k+"]");return b&&b.getAttribute(k)};
   const v=g("data-v"),ed=g("data-edit"),a=g("data-a"),dn=g("data-dn"),di=g("data-di"),go=g("data-go");
+  const resetDm=()=>document.querySelectorAll("[data-dm]").forEach(x=>{if(x.dataset.s){delete x.dataset.s;x.textContent="Hapus"}});if(!ev.target.closest("[data-dm]"))resetDm();
+  const cmEl=ev.target.closest(".cm");document.querySelectorAll(".cm.o").forEach(m=>{if(m!==cmEl){m.classList.remove("o");m.querySelector(".cm-b").setAttribute("aria-expanded","false")}});
+  const mt=g("data-menu");if(mt!==null){const o=cmEl.classList.toggle("o");cmEl.querySelector(".cm-b").setAttribute("aria-expanded",String(o));return}
+  const dmv=g("data-dm");if(dmv){const b=ev.target.closest("[data-dm]");if(b.dataset.s){del("contents",dmv);return}b.dataset.s=1;b.textContent="Yakin hapus?";return}
+  if(cmEl&&ev.target.closest(".cm-l")){cmEl.classList.remove("o");cmEl.querySelector(".cm-b").setAttribute("aria-expanded","false")}
   const wk=g("data-w");if(wk!==null){pw=+wk;draw();return}
   const rpv=g("data-rp");if(rpv){rp=rpv;draw();return}const rw=g("data-rw");if(rw)return repForm(+rw);if(v==="exp")return csv();
   const ckv=g("data-ck");if(ckv){const[cid2,ck]=ckv.split("|"),cc=C.find(x=>x.id===cid2);if(cc){const st=ckOf(cc);st.has(ck)?st.delete(ck):st.add(ck);put("contents",cid2,{checklist:[...st].join(",")},true)}return}const hmv=g("data-hm");if(hmv!==null&&hmv!==undefined){if(hmv==="0"){hm=curYM();hp=""}else hm=shiftYM(hm,+hmv);if(hm>curYM())hm=curYM();draw();return}const hs=g("data-hs");if(hs){hsort=hs;draw();return}const kk=g("data-k");if(kk){kNav(kk);return}const kvv=g("data-kv");if(kvv){kv=kvv;draw();return}const nd=g("data-nd");if(nd){if($("#dlg").open)$("#dlg").close();return form({date:nd+"T09:00"})}const dd=g("data-day");if(dd)return dayForm(dd);const ecp=g("data-ecp");if(ecp)return campForm(CP.find(x=>x.id===ecp));const cd=g("data-cid");if(cd){cid=cd;view="campaign";draw();return}if(v){view=v;if(v==="campaign")cid=null;draw();return}
-  if(ed){if($("#dlg").open)$("#dlg").close();return form(C.find(c=>c.id===ed))}
+  if(ed){if($("#dlg").open)$("#dlg").close();form(C.find(c=>c.id===ed));const fo=g("data-focus");if(fo&&$("#"+fo))$("#"+fo).focus();return}
   if(a==="tk")return tkForm();if(a==="sum")return sumForm();if(a==="sumcopy")return sumCopy();if(a==="sumprint")return sumPrint();if(a==="rst"){pf="";plf="";stf="";picf="";draw();return}if(a==="newcp")return campForm();if(a==="cback"){cid=null;draw();return}if(a==="pil")return pilForm();if(a==="sync")return syncNow();if(a==="print")return window.print();if(a==="imp")return impForm();if(a==="new")return form();
   if(a==="seed")return seed();
   if(a==="idea"){const t=$("#ni").value.trim();if(t){put("ideas",nid(),{text:t,at:Date.now()});toast("Ide disimpan")}return}
@@ -872,7 +884,8 @@ $("#theme").onclick=()=>{const r=document.documentElement,d=r.dataset.theme!=="d
 draw();
 if(!API_OK)$("#warn").innerHTML='<div class="warn">Belum terhubung ke Google Sheet, jadi data hanya sementara. Isi API_URL di bagian atas file ini.</div>';
 else sync();
-setInterval(()=>{if(document.hidden||$("#dlg").open)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$("#view").contains(a))return;sync()},20000);
+document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;const m=document.querySelector(".cm.o");if(m){m.classList.remove("o");document.querySelectorAll("[data-dm]").forEach(x=>{if(x.dataset.s){delete x.dataset.s;x.textContent="Hapus"}});const b=m.querySelector(".cm-b");b.setAttribute("aria-expanded","false");b.focus()}});
+setInterval(()=>{if(document.hidden||$("#dlg").open||document.querySelector(".cm.o"))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$("#view").contains(a))return;sync()},20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()});
 </script>
 </body>
